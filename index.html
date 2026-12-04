@@ -57,6 +57,7 @@ h1.logo{font-size:min(11vw,52px);font-weight:900;letter-spacing:2px;text-align:c
 #boss-hp>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5f5f,#ffb05f);transition:width .15s}
 #toast{position:absolute;bottom:36%;left:50%;transform:translateX(-50%);text-align:center;font-weight:800;font-size:15px;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .3s;pointer-events:none;max-width:80vw}
 #toast.show{opacity:1}
+#kb-hint{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:12px;font-size:11px;font-weight:700;color:#cfc3ff;opacity:.65;text-shadow:0 1px 3px #000}
 #controls{position:absolute;inset:0;pointer-events:none}
 #joy{position:absolute;left:calc(env(safe-area-inset-left,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.22);pointer-events:auto;touch-action:none}
 #joy-knob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),rgba(168,107,255,.55));box-shadow:0 4px 14px rgba(0,0,0,.4)}
@@ -101,8 +102,19 @@ h1.logo{font-size:min(11vw,52px);font-weight:900;letter-spacing:2px;text-align:c
 </head>
 <body>
 <canvas id="c"></canvas>
+<script>
+function __showErr(msg){
+  var el = document.getElementById('errbox');
+  if(!el){ el = document.createElement('div'); el.id = 'errbox'; document.body.appendChild(el); }
+  el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#a0050a;color:#fff;padding:10px 14px;font:12px monospace;white-space:pre-wrap;border-bottom:2px solid #ff5f8f';
+  el.textContent = msg;
+}
+addEventListener('error', function(e){ __showErr('ERREUR JS : ' + (e.message || e.type) + (e.lineno ? ' (ligne ' + e.lineno + ')' : '')); });
+addEventListener('unhandledrejection', function(e){ __showErr('ERREUR PROMESSE : ' + (e.reason && e.reason.message || e.reason)); });
+</script>
 
 <div id="hud" class="hidden">
+  <div id="kb-hint" class="hidden">ZQSD/flèches bouger · Espace saut (×2, murs) · Clic/J attaque · Maj dash · 1-3 compétences · E potion · Échap pause</div>
   <div id="hud-top">
     <div id="lvl-badge"><small>NIV</small><span id="hud-plvl">1</span></div>
     <div id="bars">
@@ -137,6 +149,10 @@ h1.logo{font-size:min(11vw,52px);font-weight:900;letter-spacing:2px;text-align:c
     <button class="btn" id="btn-play">▲ JOUER</button>
     <button class="btn small" id="btn-wipe">🗑 Effacer la sauvegarde</button>
     <div class="death-stats" id="title-stats"></div>
+    <div class="death-stats" style="text-align:left;line-height:1.7;margin-top:8px">
+      <b style="color:#5ff3ff">PC :</b> ZQSD/WASD/flèches · Espace = saut (double + murs) · Clic ou J = attaque · Maj = dash · 1-3 = compétences · E = potion · Échap = pause<br>
+      <b style="color:#ffd75f">Mobile :</b> joystick à gauche · boutons à droite (attaque, saut, dash, potion, compétences)
+    </div>
   </div>
   <div style="flex:1"></div>
   <div class="death-stats">Un royaume brisé flotte dans le vide. Gravisse ses 100 paliers.<br>Cours, saute, dash, transperce — le vide n'épargne que les habiles.</div>
@@ -2031,7 +2047,8 @@ function startLevel(n){
   $('boss-bar').classList.add('hidden');
   $('level-label').textContent = 'PALIER ' + n + '/100 — ' + levelPal.name;
   refreshSkillButtons(); updateHUD();
-  if(IS_PC) toast('ZQSD/Espace · clic ou J : attaque · Shift : dash · 1-3 : compétences · E : potion', 4200);
+  $('kb-hint').classList.toggle('hidden', !IS_PC);
+  if(IS_PC) toast('Bonne chance, héros. ZQSD + Espace, Maj pour dasher, 1-3 compétences.', 3600);
   else toast('Palier ' + n + ' — ' + levelPal.name, 2200);
 }
 function completeLevel(){
